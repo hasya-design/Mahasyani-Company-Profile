@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mahasyani Studio | Company Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6fb;--ink:#14213d;--blue:#2743c4;--sun:#ffc83d;--card:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Bricolage Grotesque',sans-serif}
+nav,section,footer{padding:24px max(20px,calc((100% - 900px)/2))}
+nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+a{color:inherit}
+nav a{margin-left:16px;text-decoration:none}
+header{background:var(--blue);color:#fff;padding:72px max(20px,calc((100% - 900px)/2));border-bottom:12px solid var(--sun)}
+h1{font-size:clamp(2.2rem,7vw,4.2rem);line-height:1.05;margin:0 0 16px}
+.btn{display:inline-block;background:var(--sun);color:var(--ink);border:0;border-radius:6px;padding:12px 22px;font:700 1rem inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.item{background:var(--card);padding:20px;border-top:4px solid var(--blue)}
+input,textarea{width:100%;padding:12px;margin-bottom:12px;border:1px solid #9aa6c4;border-radius:6px;font:inherit}
+footer{background:var(--ink);color:#fff}
+</style>
+</head>
+<body>
+<nav>
+  <strong>Mahasyani Studio</strong>
+  <div><a href="#tentang">Tentang</a><a href="#layanan">Layanan</a><a href="#kontak">Kontak</a></div>
+</nav>
+
+<header>
+  <h1>Ide kamu, kami wujudkan jadi karya digital.</h1>
+  <p>Mahasyani Studio membantu usaha kecil tampil rapi dan mudah ditemukan di internet.</p>
+  <a class="btn" href="#kontak">Hubungi kami</a>
+</header>
+
+<section id="tentang">
+  <h2>Tentang kami</h2>
+  <p>Kami adalah studio kreatif yang didirikan oleh Mahasyani. Fokus kami membuat solusi digital yang sederhana, jelas, dan sesuai kebutuhan klien.</p>
+  <h3>Visi</h3>
+  <p>Menjadi teman tumbuh bagi usaha lokal di dunia digital.</p>
+  <h3>Misi</h3>
+  <ul>
+    <li>Membuat karya yang berkualitas dan mudah digunakan.</li>
+    <li>Melayani klien dengan komunikasi yang terbuka.</li>
+    <li>Terus belajar mengikuti perkembangan teknologi.</li>
+  </ul>
+</section>
+
+<section id="layanan">
+  <h2>Layanan</h2>
+  <div class="grid" id="daftarLayanan">
+    <div class="item"><h3>Pembuatan website</h3><p>Website profil usaha yang nyaman dibuka di HP.</p></div>
+    <div class="item"><h3>Desain grafis</h3><p>Logo, poster, dan materi promosi.</p></div>
+    <div class="item"><h3>Konten media sosial</h3><p>Rencana dan desain unggahan untuk usaha kamu.</p></div>
+  </div>
+</section>
+
+<section id="kontak">
+  <h2>Kontak</h2>
+  <p>WhatsApp: <a href="https://wa.me/6283838977163">083838977163</a><br>
+  Gmail: <a href="mailto:triwisnahasya@gmail.com">triwisnahasya@gmail.com</a></p>
+  <form id="formPesan">
+    <input name="nama" placeholder="Nama" aria-label="Nama" maxlength="100" required>
+    <input name="email" type="email" placeholder="Email" aria-label="Email" maxlength="150" required>
+    <textarea name="pesan" rows="4" placeholder="Pesan" aria-label="Pesan" maxlength="1000" required></textarea>
+    <button class="btn">Kirim pesan</button>
+    <p id="status" role="status"></p>
+  </form>
+</section>
+
+<footer>© 2026 Mahasyani Studio</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// GANTI dua nilai ini dengan milik project Supabase kamu
+const SUPABASE_URL = "https://PROJECT-KAMU.supabase.co";
+const SUPABASE_KEY = "ANON_KEY_KAMU";
+
+const form = document.getElementById("formPesan");
+const statusEl = document.getElementById("status");
+let db = null;
+if (window.supabase && !SUPABASE_URL.includes("PROJECT-KAMU")) {
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+}
+
+async function muatLayanan() {
+  if (!db) return;
+  const { data, error } = await db.from("layanan").select("judul, deskripsi").order("id");
+  if (error || !data.length) return;
+  const wadah = document.getElementById("daftarLayanan");
+  wadah.replaceChildren(...data.map(l => {
+    const div = document.createElement("div");
+    div.className = "item";
+    const h = document.createElement("h3");
+    const p = document.createElement("p");
+    h.textContent = l.judul;
+    p.textContent = l.deskripsi;
+    div.append(h, p);
+    return div;
+  }));
+}
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!db) { statusEl.textContent = "Supabase belum diatur. Isi URL dan anon key dulu."; return; }
+  statusEl.textContent = "Mengirim...";
+  const { error } = await db.from("pesan").insert(Object.fromEntries(new FormData(form)));
+  statusEl.textContent = error ? "Gagal mengirim: " + error.message : "Pesan terkirim.";
+  if (!error) form.reset();
+});
+
+muatLayanan();
+</script>
+</body>
+</html>
